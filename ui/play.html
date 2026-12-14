@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Dice Board Game</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--table:#123c3a;--paper:#f7fbf6;--a:#cfe6dd;--b:#f7fbf6;--sun:#f2c14e;--snake:#a63d5a;--wood:#8a5a2b;--ink:#132320}
+*{box-sizing:border-box}
+body{margin:0;background:var(--table);color:var(--paper);font:16px/1.5 Fredoka,"Trebuchet MS",sans-serif;padding:24px}
+main{max-width:1040px;margin:auto;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,1fr);gap:28px;align-items:start}
+h1{grid-column:1/-1;margin:0;font-size:2rem}
+h2{font-size:1.15rem;margin:24px 0 6px}
+svg{width:100%;height:auto;border:10px solid var(--wood);border-radius:14px;background:var(--b)}
+button,select{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;background:var(--paper);color:var(--ink)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.4;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+#dice{display:grid;grid-template-columns:repeat(3,64px);gap:10px}
+#dice button{width:64px;height:64px;padding:8px;box-shadow:0 5px 0 #9fb8af}
+#dice button:active:enabled{transform:translateY(4px);box-shadow:0 1px 0 #9fb8af}
+#dice svg{border:0;background:none;fill:var(--ink)}
+#say{background:var(--sun);color:var(--ink);border-radius:10px;padding:12px;min-height:72px}
+ul{padding-left:20px;margin:6px 0}
+@media(max-width:760px){body{padding:14px}main{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#token{transition:none!important}}
+#token{transition:transform .35s}
+</style></head><body>
+<main>
+<h1>Smart Dice Board Game</h1>
+<div><svg id="board" role="img" aria-label="Game board"></svg></div>
+<aside>
+  <div class="row">
+    <select id="size" aria-label="Board size"><option value="30">30 squares</option><option value="50">50 squares</option><option value="100">100 squares</option></select>
+    <button id="new">New game</button>
+  </div>
+  <div class="row">
+    <select id="agent" aria-label="Which agent plays"><option value="random">Untrained (random)</option><option value="qlearning" selected>Q-Learning agent</option><option value="sarsa">SARSA agent</option><option value="dqn">DQN agent</option><option value="ppo">PPO agent</option><option value="a2c">A2C agent</option></select>
+    <button id="watch">Watch it play</button>
+  </div>
+  <div id="say" aria-live="polite">Loading the board…</div>
+  <p id="score"></p>
+  <div id="dice"></div>
+  <div class="row"><button id="roll">Roll a random die</button></div>
+  <h2>How to play</h2>
+  <ul>
+    <li>Start on square 1 and finish exactly on the last square.</li>
+    <li>Each turn, choose a die value from 1 to 6, or roll a random one.</li>
+    <li>A ladder carries you up. A snake slides you down.</li>
+    <li>A roll past the last square is rejected: you stay put and lose the turn.</li>
+    <li>The game also ends if you run out of turns.</li>
+  </ul>
+  <h2>Points</h2>
+  <ul id="points"></ul>
+</aside>
+</main>
+<script>
+const $=id=>document.getElementById(id), S=80;
+let B,pos,turns,score,over,busy=false,watching=false;
+const xy=s=>{const r=Math.floor((s-1)/10);let c=(s-1)%10;if(r%2)c=9-c;return [c*S+S/2,(rows-1-r)*S+S/2]};
+let rows;
+function line(a,b,color,w){return `<path d="M${a}L${b}" stroke="${color}" stroke-width="${w}" stroke-linecap="round"/>`}
+function draw(){
+  rows=Math.ceil(B.N/10);
+  let h="";
+  for(let s=1;s<=B.N;s++){const [x,y]=xy(s);
+    h+=`<rect x="${x-S/2}" y="${y-S/2}" width="${S}" height="${S}" fill="${s==B.N?'var(--sun)':s%2?'var(--a)':'var(--b)'}"/><text x="${x-33}" y="${y-19}" font-size="18" fill="var(--ink)">${s}</text>`}
+  for(const [a,b] of Object.entries(B.ladders)){const p=xy(+a),q=xy(b),dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy),nx=-dy/L*13,ny=dx/L*13;
+    h+=`<g opacity=".85">`+line([p[0]+nx,p[1]+ny],[q[0]+nx,q[1]+ny],'var(--wood)',7)+line([p[0]-nx,p[1]-ny],[q[0]-nx,q[1]-ny],'var(--wood)',7);
+    for(let t=14;t<L;t+=24){const x=p[0]+dx*t/L,y=p[1]+dy*t/L;h+=line([x+nx,y+ny],[x-nx,y-ny],'var(--wood)',5)}
+    h+="</g>"}
+  for(const [a,b] of Object.entries(B.snakes)){const p=xy(+a),q=xy(b),dx=q[0]-p[0],dy=q[1]-p[1],L=Math.hypot(dx,dy),nx=-dy/L*45,ny=dx/L*45;
+    h+=`<path d="M${p}C${p[0]+dx/3+nx},${p[1]+dy/3+ny} ${p[0]+dx*2/3-nx},${p[1]+dy*2/3-ny} ${q}" fill="none" stroke="var(--snake)" stroke-width="13" stroke-linecap="round" opacity=".88"/><circle cx="${p[0]}" cy="${p[1]}" r="14" fill="var(--snake)"/><circle cx="${p[0]-5}" cy="${p[1]-3}" r="3" fill="#fff"/><circle cx="${p[0]+5}" cy="${p[1]-3}" r="3" fill="#fff"/>`}
+  h+=`<g id="token"><circle r="20" fill="var(--ink)" stroke="var(--sun)" stroke-width="7"/></g>`;
+  $("board").setAttribute("viewBox",`0 0 ${10*S} ${rows*S}`);$("board").innerHTML=h;
+}
+function show(){
+  const [x,y]=xy(pos);$("token").style.transform=`translate(${x}px,${y}px)`;
+  $("score").textContent=`Square ${pos} of ${B.N}. Turns ${turns} of ${B.max_turns}. Score ${score}.`;
+  document.querySelectorAll("#dice button,#roll").forEach(b=>b.disabled=over||busy||watching);
+  ["size","agent","new","watch"].forEach(i=>$(i).disabled=watching);
+}
+async function get(url){const r=await fetch(url);const j=await r.json();if(!r.ok)throw j.error;return j}
+async function start(){
+  const n=$("size").value;
+  try{B=await get(`/board?n=${n}`)}catch{$("say").textContent="Can't reach the game server. Run python play_server.py, then open http://localhost:8000.";return}
+  pos=1;turns=0;score=0;over=false;draw();
+  const r=B.rewards;
+  $("points").innerHTML=[["Reach the last square",r.goal],["Climb a ladder",r.ladder],["Normal move",r.normal],["Hit a snake",r.snake],["Roll past the end",r.invalid]].map(([t,v])=>`<li>${t}: ${v>0?'+':''}${v}</li>`).join("");
+  $("say").textContent="Pick a die to make your first move.";show();
+}
+async function move(d,agent){
+  if(over||busy||!B||(watching&&!agent))return;
+  busy=true;show();
+  try{
+    const m=await get(`/move?n=${B.N}&pos=${pos}&dice=${d}${agent?'&agent='+agent:''}`),from=pos;
+    pos=m.pos;turns++;score+=m.reward;over=m.done||turns>=B.max_turns;
+    const what={goal:`You reached square ${B.N} and won in ${turns} turns!`,ladder:`Ladder! You climbed to ${pos}.`,snake:`Snake! You slid down to ${pos}.`,invalid:`Too far. You stay on ${from}.`,normal:`You moved to ${pos}.`}[m.event];
+    $("say").textContent=`${agent&&agent!='random'?'The agent chose':'Rolled'} ${m.dice}. ${what}`+(over&&!m.done?" Out of turns. Start a new game.":"");
+  }catch(e){$("say").textContent=typeof e=="string"?e:"The move didn't go through. Check that play_server.py is still running.";over=true}
+  busy=false;show();
+}
+async function watch(){
+  if(watching)return;
+  await start();
+  if(!B)return;
+  const agent=$("agent").value;
+  watching=true;show();
+  $("say").textContent=agent=="random"?"The untrained agent is playing…":"Getting the agent ready, this takes a few seconds…";
+  while(!over){await move(0,agent);await new Promise(r=>setTimeout(r,900))}
+  watching=false;show();
+}
+$("watch").onclick=watch;
+const pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+for(let d=1;d<=6;d++){const b=document.createElement("button");b.setAttribute("aria-label",`Move ${d}`);
+  b.innerHTML=`<svg viewBox="0 0 30 30">${pips[d].map(i=>`<circle cx="${5+10*(i%3)}" cy="${5+10*Math.floor(i/3)}" r="3.2"/>`).join("")}</svg>`;
+  b.onclick=()=>move(d);$("dice").append(b)}
+$("roll").onclick=()=>move(0);$("new").onclick=start;$("size").onchange=start;
+addEventListener("keydown",e=>{if(e.key>="1"&&e.key<="6")move(+e.key)});
+start();
+</script></body></html>
