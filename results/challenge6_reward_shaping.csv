@@ -1,0 +1,61 @@
+board,variant,seed,optimal_moves,greedy_success,greedy_moves,conv_episodes,allstart_success
+30,default,0,4,1.0,5.0,,1.0
+30,default,1,4,1.0,5.0,,1.0
+30,default,2,4,1.0,4.0,120.0,1.0
+30,default,3,4,1.0,5.0,,1.0
+30,default,4,4,1.0,5.0,,1.0
+30,sparse (goal only),0,4,1.0,4.0,960.0,1.0
+30,sparse (goal only),1,4,1.0,5.0,,1.0
+30,sparse (goal only),2,4,1.0,4.0,30.0,1.0
+30,sparse (goal only),3,4,1.0,5.0,,1.0
+30,sparse (goal only),4,4,1.0,5.0,,1.0
+30,no step penalty,0,4,1.0,4.0,2670.0,1.0
+30,no step penalty,1,4,1.0,5.0,,1.0
+30,no step penalty,2,4,1.0,4.0,1080.0,1.0
+30,no step penalty,3,4,1.0,5.0,,1.0
+30,no step penalty,4,4,1.0,4.0,120.0,1.0
+30,potential-based (c=50),0,4,1.0,4.0,630.0,1.0
+30,potential-based (c=50),1,4,1.0,5.0,,1.0
+30,potential-based (c=50),2,4,1.0,4.0,90.0,1.0
+30,potential-based (c=50),3,4,1.0,5.0,,1.0
+30,potential-based (c=50),4,4,1.0,5.0,,1.0
+30,"progress bonus (non-potential, c=50)",0,4,1.0,5.0,,1.0
+30,"progress bonus (non-potential, c=50)",1,4,1.0,5.0,,1.0
+30,"progress bonus (non-potential, c=50)",2,4,1.0,4.0,30.0,1.0
+30,"progress bonus (non-potential, c=50)",3,4,1.0,5.0,,1.0
+30,"progress bonus (non-potential, c=50)",4,4,1.0,5.0,,1.0
+30,big ladder +60,0,4,0.0,90.0,,0.13793103448275862
+30,big ladder +60,1,4,0.0,90.0,,0.13793103448275862
+30,big ladder +60,2,4,0.0,90.0,,0.13793103448275862
+30,big ladder +60,3,4,0.0,90.0,,0.13793103448275862
+30,big ladder +60,4,4,0.0,90.0,,0.13793103448275862
+50,default,0,6,1.0,6.0,30.0,1.0
+50,default,1,6,1.0,6.0,30.0,1.0
+50,default,2,6,1.0,6.0,30.0,1.0
+50,default,3,6,1.0,6.0,30.0,1.0
+50,default,4,6,1.0,6.0,60.0,1.0
+50,sparse (goal only),0,6,1.0,6.0,30.0,1.0
+50,sparse (goal only),1,6,1.0,6.0,630.0,1.0
+50,sparse (goal only),2,6,1.0,6.0,30.0,1.0
+50,sparse (goal only),3,6,1.0,6.0,60.0,1.0
+50,sparse (goal only),4,6,1.0,6.0,60.0,1.0
+50,no step penalty,0,6,1.0,6.0,30.0,1.0
+50,no step penalty,1,6,1.0,6.0,30.0,1.0
+50,no step penalty,2,6,1.0,6.0,30.0,1.0
+50,no step penalty,3,6,1.0,6.0,30.0,1.0
+50,no step penalty,4,6,1.0,6.0,30.0,1.0
+50,potential-based (c=50),0,6,1.0,6.0,30.0,1.0
+50,potential-based (c=50),1,6,1.0,6.0,30.0,1.0
+50,potential-based (c=50),2,6,1.0,6.0,30.0,1.0
+50,potential-based (c=50),3,6,1.0,6.0,30.0,1.0
+50,potential-based (c=50),4,6,1.0,6.0,60.0,1.0
+50,"progress bonus (non-potential, c=50)",0,6,1.0,6.0,30.0,1.0
+50,"progress bonus (non-potential, c=50)",1,6,1.0,6.0,480.0,1.0
+50,"progress bonus (non-potential, c=50)",2,6,1.0,6.0,30.0,1.0
+50,"progress bonus (non-potential, c=50)",3,6,1.0,6.0,30.0,1.0
+50,"progress bonus (non-potential, c=50)",4,6,1.0,6.0,60.0,1.0
+50,big ladder +60,0,6,0.0,150.0,,0.061224489795918366
+50,big ladder +60,1,6,0.0,150.0,,0.061224489795918366
+50,big ladder +60,2,6,0.0,150.0,,0.061224489795918366
+50,big ladder +60,3,6,0.0,150.0,,0.061224489795918366
+50,big ladder +60,4,6,0.0,150.0,,0.061224489795918366
